@@ -1,0 +1,29 @@
+name: Compilar Mause Philips
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descomprimir el zip
+        run: unzip -o "$(ls *.zip | head -1)" -d proyecto
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.5
+      - name: Compilar
+        working-directory: proyecto
+        run: gradle build --no-daemon
+      - name: Publicar el jar
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Mause Philips ${{ github.run_number }}
+          files: proyecto/build/libs/mausephilips-1.0.0.jar
